@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>じゃんけんゲーム</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f5f5f5; }
+  .wrap { text-align: center; background: #fff; border-radius: 16px; padding: 2rem; width: 340px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  h1 { font-size: 22px; margin-bottom: 1.5rem; }
+  .score { display: flex; justify-content: center; gap: 16px; margin-bottom: 1.5rem; }
+  .score-box { background: #f5f5f5; border-radius: 8px; padding: 8px 16px; font-size: 12px; color: #888; }
+  .score-box span { display: block; font-size: 22px; font-weight: 500; color: #222; }
+  .arena { display: flex; align-items: center; justify-content: center; gap: 24px; min-height: 110px; margin-bottom: 1rem; }
+  .hand { font-size: 60px; line-height: 1; }
+  .hand.shake { animation: shake 0.4s ease; }
+  @keyframes shake { 0%,100%{transform:translateY(0)} 25%{transform:translateY(-10px)} 75%{transform:translateY(10px)} }
+  .vs { font-size: 16px; color: #aaa; }
+  .result { font-size: 20px; font-weight: 500; min-height: 28px; margin-bottom: 1.2rem; }
+  .result.win { color: #1D9E75; }
+  .result.lose { color: #D85A30; }
+  .result.draw { color: #888; }
+  .btns { display: flex; justify-content: center; gap: 10px; margin-bottom: 0.5rem; }
+  .btn { font-size: 34px; background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 8px 14px; cursor: pointer; transition: background 0.1s, transform 0.1s; }
+  .btn:hover { background: #f5f5f5; }
+  .btn:active { transform: scale(0.95); }
+  .btn.selected { border: 2px solid #378ADD; background: #E6F1FB; }
+  .label { font-size: 11px; color: #aaa; margin-top: 4px; }
+  .reset { font-size: 12px; background: none; border: 1px solid #ddd; border-radius: 8px; padding: 5px 14px; cursor: pointer; color: #888; margin-top: 8px; }
+  .reset:hover { background: #f5f5f5; }
+  .history { font-size: 12px; color: #bbb; margin-top: 8px; letter-spacing: 2px; min-height: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>じゃんけん</h1>
+  <div class="score">
+    <div class="score-box">あなた<span id="s-win">0</span></div>
+    <div class="score-box">引き分け<span id="s-draw">0</span></div>
+    <div class="score-box">CPU<span id="s-lose">0</span></div>
+  </div>
+  <div class="arena">
+    <div><div class="hand" id="p-hand">🤜</div><div class="label">あなた</div></div>
+    <div class="vs">VS</div>
+    <div><div class="hand" id="c-hand" style="transform:scaleX(-1)">🤜</div><div class="label">CPU</div></div>
+  </div>
+  <div class="result" id="result-msg">手を選んでください</div>
+  <div class="btns">
+    <div><button class="btn" id="btn-rock" onclick="play('rock')">✊</button><div class="label">グー</div></div>
+    <div><button class="btn" id="btn-scissors" onclick="play('scissors')">✌️</button><div class="label">チョキ</div></div>
+    <div><button class="btn" id="btn-paper" onclick="play('paper')">🖐️</button><div class="label">パー</div></div>
+  </div>
+  <button class="reset" onclick="reset()">リセット</button>
+  <div class="history" id="history"></div>
+</div>
+<script>
+const hands={rock:'✊',scissors:'✌️',paper:'🖐️'};
+const beats={rock:'scissors',scissors:'paper',paper:'rock'};
+let wins=0,draws=0,losses=0,hist=[];
+function play(p){
+  const c=['rock','scissors','paper'][Math.floor(Math.random()*3)];
+  const ph=document.getElementById('p-hand'),ch=document.getElementById('c-hand'),msg=document.getElementById('result-msg');
+  ['rock','scissors','paper'].forEach(k=>document.getElementById('btn-'+k).classList.remove('selected'));
+  document.getElementById('btn-'+p).classList.add('selected');
+  ph.classList.add('shake');ch.classList.add('shake');
+  setTimeout(()=>{ph.classList.remove('shake');ch.classList.remove('shake');},400);
+  ph.textContent=hands[p];ch.textContent=hands[c];
+  msg.className='result';
+  let sym;
+  if(p===c){msg.textContent='引き分け！';msg.classList.add('draw');draws++;sym='△';}
+  else if(beats[p]===c){msg.textContent='あなたの勝ち！🎉';msg.classList.add('win');wins++;sym='○';}
+  else{msg.textContent='CPUの勝ち...';msg.classList.add('lose');losses++;sym='✕';}
+  document.getElementById('s-win').textContent=wins;
+  document.getElementById('s-draw').textContent=draws;
+  document.getElementById('s-lose').textContent=losses;
+  hist.unshift(sym);if(hist.length>10)hist.pop();
+  document.getElementById('history').textContent=hist.join(' ');
+}
+function reset(){
+  wins=draws=losses=0;hist=[];
+  document.getElementById('s-win').textContent=0;
+  document.getElementById('s-draw').textContent=0;
+  document.getElementById('s-lose').textContent=losses=0;
+  document.getElementById('p-hand').textContent='🤜';
+  document.getElementById('c-hand').textContent='🤜';
+  document.getElementById('result-msg').textContent='手を選んでください';
+  document.getElementById('result-msg').className='result';
+  document.getElementById('history').textContent='';
+  ['rock','scissors','paper'].forEach(k=>document.getElementById('btn-'+k).classList.remove('selected'));
+}
+</script>
+</body>
+</html>
